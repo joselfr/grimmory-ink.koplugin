@@ -23,10 +23,21 @@ KOReader start, like SimpleUI, with a touch-friendly UI drawn for e-ink.
 
 ## Screenshots
 
-`make kotest` replays a full scenario in the desktop KOReader on a virtual screen and saves a
-screenshot of every screen (home, library grid, series, authors, book page, shelves, offline...) in
-its work folder (`/tmp/grimmory-kotest/out`). They are not shipped in this repository because they
-show the covers of a real library: run it against your own server to see them.
+<table>
+<tr><td align="center"><img src="docs/screenshots/home.png" width="240" alt="Home: reading progress, recent books, shelves"><br><sub>Home: reading progress, recent books, shelves</sub></td><td align="center"><img src="docs/screenshots/library.png" width="240" alt="Library: cover grid"><br><sub>Library: cover grid</sub></td><td align="center"><img src="docs/screenshots/series.png" width="240" alt="Series, with volumes read"><br><sub>Series, with volumes read</sub></td></tr>
+<tr><td align="center"><img src="docs/screenshots/series-detail.png" width="240" alt="Series detail, resume where you stopped"><br><sub>Series detail, resume where you stopped</sub></td><td align="center"><img src="docs/screenshots/book-page.png" width="240" alt="Book page: summary, tags, state"><br><sub>Book page: summary, tags, state</sub></td><td align="center"><img src="docs/screenshots/download.png" width="240" alt="Downloaded only when you open it"><br><sub>Downloaded only when you open it</sub></td></tr>
+<tr><td align="center"><img src="docs/screenshots/shelves.png" width="240" alt="Libraries and shelves"><br><sub>Libraries and shelves</sub></td><td align="center"><img src="docs/screenshots/authors.png" width="240" alt="Authors, A-Z index"><br><sub>Authors, A-Z index</sub></td><td align="center"><img src="docs/screenshots/offline.png" width="240" alt="Offline: what you can still read"><br><sub>Offline: what you can still read</sub></td></tr>
+</table>
+
+The layout adapts to the screen: on a bigger, taller screen (here a 1200 × 2000 Android tablet) it
+shows more rows and bigger covers instead of stretching the same content.
+
+<table>
+<tr><td align="center"><img src="docs/screenshots/tablet-home.png" width="240" alt="Android tablet: home"><br><sub>Android tablet: home</sub></td><td align="center"><img src="docs/screenshots/tablet-library.png" width="240" alt="Android tablet: library"><br><sub>Android tablet: library</sub></td></tr>
+</table>
+
+Every title, author, cover and text in these pictures is invented: they are taken against a fake
+Grimmory server (`tests/fakeserver`) by `make screenshots`, not against a real library.
 
 ## Languages
 
@@ -78,6 +89,12 @@ make test           # unit tests (LuaJIT, fake server, no KOReader needed), incl
 make kotest         # full scenario in the REAL desktop KOReader (virtual screen), writes blocked
 KOTEST_LANG=ja make kotest   # same, with KOReader set to another language
 ```
+
+`make screenshots` plays a scenario against a **fake Grimmory server** (`tests/fakeserver/server.py`,
+standard library plus ImageMagick for the generated covers) with an invented catalogue, and saves a
+picture of every screen. You can also run the server by hand and point the plugin at it
+(`python3 tests/fakeserver/server.py --port 18080`, then `http://127.0.0.1:18080`, any user,
+password `demo`) to try the plugin without a Grimmory instance.
 
 Test credentials go in `.env` (never committed, see `.env.example`). `make kotest` needs
 KOReader for desktop and `xvfb`, and talks to the real server **read-only**: the progress and

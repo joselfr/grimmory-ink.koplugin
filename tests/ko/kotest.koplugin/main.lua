@@ -58,7 +58,7 @@ local function shot(name)
     Device.screen:shot(string.format("%s/%s.png", OUT, name))
     log("capture", name)
     -- a layout error is caught by the application (the screen stays usable): we report it
-    local g = fm() and fm().grimmory_ink
+    local g = fm() and fm()["grimmory-ink"]
     local a = g and g.screen and g.screen.app
     if a and a._error then
         check("no layout error on " .. name, false, a._error)
@@ -69,7 +69,7 @@ end
 
 --- Current Grimmory application (screen open, opened if needed).
 local function app()
-    local g = fm() and fm().grimmory_ink
+    local g = fm() and fm()["grimmory-ink"]
     if g and not g.screen then g:openLibrary() end
     return g and g.screen and g.screen.app, g
 end
@@ -189,13 +189,13 @@ local function cycle(tag, type_, max_kb, expect_key)
             check(tag .. ": the reader opened", r ~= nil and r.document ~= nil)
             if not (r and r.document) then state.skip = true return end
             UIManager:scheduleIn(0.1, function() end)
-            local snap = r.grimmory_ink:snapshot()
+            local snap = r["grimmory-ink"]:snapshot()
             check(tag .. ": readable position with page number", snap ~= nil and type(snap.page) == "number", snap and (snap.percent .. "% p." .. tostring(snap.page)))
             for _ = 1, 3 do r:handleEvent(Event:new("GotoViewRel", 1)) end
         end },
         { name = tag .. ": closing", delay = 4, fn = function()
             if state.skip then return end
-            local snap = reader().grimmory_ink:snapshot()
+            local snap = reader()["grimmory-ink"]:snapshot()
             check(tag .. ": the position advanced", snap ~= nil and snap.percent > 0, snap and snap.percent)
             _G.KOTEST_PUTS = 0
             close_reader()
@@ -212,7 +212,7 @@ end
 local function scenario()
     local steps = {
         { name = "plugin loaded", delay = 2, fn = function()
-            local g = fm().grimmory_ink
+            local g = fm()["grimmory-ink"]
             check("the Grimmory plugin is loaded in the file manager", g ~= nil)
             patch_writes()
             watch_download_overlay()
@@ -220,10 +220,10 @@ local function scenario()
 
         -- 1. Automatic opening at start, like SimpleUI
         { name = "automatic start", delay = 2, timeout = 40, wait_until = function()
-            local g = fm().grimmory_ink
+            local g = fm()["grimmory-ink"]
             return g and g.screen and g.screen.app and g.screen.app.view ~= nil
         end, fn = function()
-            local g = fm().grimmory_ink
+            local g = fm()["grimmory-ink"]
             check("the Grimmory screen opens by itself at start", g.screen ~= nil)
             check("the home view is displayed", g.screen.app.view and g.screen.app.view.name == "home")
             check("at start, the file manager under Grimmory has not listed its folder", fm().file_chooser._grimmory_ink_lazy == true)
@@ -239,7 +239,7 @@ local function scenario()
             if m and m.onCloseFileManagerMenu then m:onCloseFileManagerMenu() end
         end },
         { name = "menu closed", delay = 1, fn = function()
-            check("after the menu closes, Grimmory is still displayed", fm().grimmory_ink.screen ~= nil)
+            check("after the menu closes, Grimmory is still displayed", fm()["grimmory-ink"].screen ~= nil)
         end },
         { name = "home covers", delay = 2, timeout = 60, wait_until = covers_idle, fn = function()
             shot("02_home_covers")
@@ -319,29 +319,29 @@ local function scenario()
             if r and r.document then
                 check("file in the plugin download folder", r.document.file:find("/books/", 1, true) ~= nil)
                 check("file really present", lfs.attributes(r.document.file, "mode") == "file", lfs.attributes(r.document.file, "size"))
-                check("the book is recognised as coming from Grimmory", r.grimmory_ink:currentBookId() ~= nil, r.grimmory_ink:currentBookId())
-                local snap = r.grimmory_ink:snapshot()
+                check("the book is recognised as coming from Grimmory", r["grimmory-ink"]:currentBookId() ~= nil, r["grimmory-ink"]:currentBookId())
+                local snap = r["grimmory-ink"]:snapshot()
                 check("position lisible (pourcentage)", snap ~= nil and type(snap.percent) == "number", snap and snap.percent)
             end
-            check("the Grimmory screen is closed during reading", fm() == nil or not (fm().grimmory_ink and fm().grimmory_ink.screen))
+            check("the Grimmory screen is closed during reading", fm() == nil or not (fm()["grimmory-ink"] and fm()["grimmory-ink"].screen))
         end },
         { name = "turn pages", delay = 2, fn = function()
             for _ = 1, 4 do reader():handleEvent(Event:new("GotoViewRel", 1)) end
         end },
         { name = "EPUB closing", delay = 3, fn = function()
-            local snap = reader().grimmory_ink:snapshot()
+            local snap = reader()["grimmory-ink"]:snapshot()
             check("the position advanced", snap ~= nil and snap.percent > 0, snap and snap.percent)
             _G.KOTEST_PUTS = 0
             close_reader()
         end },
         { name = "back from reading", delay = 3, timeout = 40, wait_until = function()
-            local g = fm() and fm().grimmory_ink
+            local g = fm() and fm()["grimmory-ink"]
             return g and g.screen and g.screen.app and g.screen.app.view ~= nil
         end, fn = function()
             check("the progress was sent (write blocked) on closing", (_G.KOTEST_PUTS or 0) == 1, _G.KOTEST_PUTS)
             local p = _G.KOTEST_LAST_PUT
             check("EPUB body: epubProgress + fileProgress", p and p.epubProgress and p.fileProgress and p.epubProgress.percentage > 0, p and json.encode(p))
-            check("the Grimmory screen reopens after reading (like SimpleUI)", fm().grimmory_ink.screen ~= nil)
+            check("the Grimmory screen reopens after reading (like SimpleUI)", fm()["grimmory-ink"].screen ~= nil)
             check("after reading, the file manager under Grimmory has not listed its folder", fm().file_chooser._grimmory_ink_lazy == true)
             shot("10_back_from_reading")
         end },
@@ -398,14 +398,14 @@ local function scenario()
             app():dispatch({ t = "quit" })
         end },
         { name = "back to the file manager", delay = 2, fn = function()
-            check("the screen is closed, the file manager is visible", fm() ~= nil and fm().grimmory_ink.screen == nil)
+            check("the screen is closed, the file manager is visible", fm() ~= nil and fm()["grimmory-ink"].screen == nil)
             check("after leaving, the file manager is filled", fm().file_chooser._grimmory_ink_lazy == nil and #(fm().file_chooser.item_table or {}) > 0, #(fm().file_chooser.item_table or {}))
             shot("16_file_manager_after_quit")
         end },
 
         { name = "end", delay = 1, fn = function()
             -- KOReader menu's "Exit" closes the file manager: Grimmory must not stay alone on screen
-            local g = fm().grimmory_ink
+            local g = fm()["grimmory-ink"]
             g:openLibrary()
             fm().menu:exitOrRestart()
             local left = false

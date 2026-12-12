@@ -108,7 +108,7 @@ local function materializeListing()
 end
 
 local Grimmory = WidgetContainer:extend{
-    name = "grimmory_ink",
+    name = "grimmory-ink", -- KOReader names a plugin after its folder: ui["grimmory-ink"]
     is_doc_only = false,
 }
 
